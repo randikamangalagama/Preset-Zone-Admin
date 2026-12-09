@@ -7,7 +7,7 @@
       "**/node_modules/**"
     ],
     "predeploy": [
-      "PORT=21264 BASE_PATH=/ pnpm --filter @workspace/preset-zone-admin run build"
+      "pnpm run build:hosting"
     ],
     "rewrites": [
       {
@@ -16,6 +16,15 @@
       }
     ],
     "headers": [
+      {
+        "source": "/index.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
       {
         "source": "/assets/**",
         "headers": [
