@@ -32,11 +32,11 @@ A Firebase-backed admin panel for a photography preset library, built with React
 
 ## Product
 
-The initial stage provides the responsive admin shell, login, protected routes, and provider configuration. Categories, uploads, preset management, and analytics remain subsequent stages.
+Preset Zone Admin provides a dark-themed responsive admin shell, Firebase Email/Password authentication with admin-claim route protection, Firestore category management (add, rename, reorder, delete), preset pack publishing with real-time Cloudinary upload progress (before/after images and multiple `.dng` files), searchable preset management with Daily Free/Ad status toggling and deletion, and dashboard analytics (totals and top 5 most downloaded packs).
 
 ## User preferences
 
-Build only Steps 1 and 2 first, then request Firebase and Cloudinary environment variables. Do not proceed to later steps without the next request.
+Use React, Vite, Tailwind CSS, Lucide Icons, Firebase (Auth & Firestore), and Cloudinary for file storage.
 
 ## Gotchas
 

@@ -62,8 +62,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         <p className="mt-10 mb-3 px-3 font-mono text-[10px] uppercase tracking-[0.2em] text-slate-600">Workspace</p>
         <NavList />
         <div className="mt-auto rounded-xl border border-indigo-500/20 bg-indigo-500/[0.06] p-3.5">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-indigo-300">Build stage</p>
-          <p className="mt-1 text-xs leading-relaxed text-slate-400">Steps 1–2 live: shell, sign-in, protection. Catalog tools arrive next.</p>
+          <p className="font-mono text-[10px] uppercase tracking-widest text-indigo-300">Preset Zone</p>
+          <p className="mt-1 text-xs leading-relaxed text-slate-400">Firebase Firestore &amp; Cloudinary connected for catalog management.</p>
         </div>
       </aside>
 

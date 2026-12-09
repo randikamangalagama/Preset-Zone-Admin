@@ -11,7 +11,9 @@ import { AppShell } from '@/components/app-shell';
 import LoginPage from '@/pages/login';
 import SetupPage from '@/pages/setup';
 import DashboardPage from '@/pages/dashboard';
-import { AddPresetPage, PresetsPage, CategoriesPage } from '@/pages/placeholders';
+import AddPresetPage from '@/pages/add-preset';
+import PresetsPage from '@/pages/presets';
+import CategoriesPage from '@/pages/categories';
 
 const queryClient = new QueryClient();
 
