@@ -59,7 +59,7 @@ export default function LoginPage() {
           <div className="rise">
             <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-indigo-300">Admin access</p>
             <h1 className="font-display mt-2 text-3xl font-bold text-slate-50">Sign in to the studio</h1>
-            <p className="mt-2 text-sm text-slate-400">Invite-only. Your account needs the admin access claim; there is no public signup.</p>
+            <p className="mt-2 text-sm text-slate-400">Invite-only. Sign in with your Firebase admin email and password; there is no public signup.</p>
           </div>
 
           {!ready && (

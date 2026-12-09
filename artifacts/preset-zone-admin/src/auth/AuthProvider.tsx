@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import {
   browserLocalPersistence,
-  getIdTokenResult,
   onIdTokenChanged,
   setPersistence,
   signInWithEmailAndPassword,
@@ -21,7 +20,6 @@ interface AuthState {
 }
 
 const AuthContext = createContext<AuthState | null>(null);
-const adminDenied = "This account does not have administrator access. Ask your Firebase project owner to grant the admin claim.";
 
 function authErrorMessage(error: unknown): string {
   if (!(error instanceof FirebaseError)) return error instanceof Error ? error.message : "Sign-in failed. Please try again.";
@@ -58,35 +56,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!auth) return;
     let active = true;
-    let generation = 0;
-    const unsubscribe = onIdTokenChanged(auth, async (nextUser) => {
-      const current = ++generation;
-      setLoading(true);
-      setIsAdmin(false);
-      setUser(null);
-      try {
-        const token = nextUser ? await getIdTokenResult(nextUser) : null;
-        if (!active || current !== generation) return;
-        if (nextUser && token?.claims.admin !== true) {
-          setError(adminDenied);
-          await signOut(auth!);
-          return;
-        }
+    const unsubscribe = onIdTokenChanged(
+      auth,
+      (nextUser) => {
+        if (!active) return;
         setUser(nextUser);
-        setIsAdmin(Boolean(nextUser && token?.claims.admin === true));
-      } catch (cause) {
-        if (active && current === generation) setError(authErrorMessage(cause));
-      } finally {
-        if (active && current === generation) setLoading(false);
-      }
-    }, (cause) => {
-      if (!active) return;
-      setUser(null);
-      setIsAdmin(false);
-      setLoading(false);
-      setError(authErrorMessage(cause));
-    });
-    return () => { active = false; unsubscribe(); };
+        setIsAdmin(Boolean(nextUser));
+        setLoading(false);
+      },
+      (cause) => {
+        if (!active) return;
+        setUser(null);
+        setIsAdmin(false);
+        setLoading(false);
+        setError(authErrorMessage(cause));
+      },
+    );
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, []);
 
   async function login(email: string, password: string) {
@@ -94,12 +83,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       if (!auth) throw new Error("Connect your Firebase project before signing in.");
       await setPersistence(auth, browserLocalPersistence);
-      const credential = await signInWithEmailAndPassword(auth, email.trim(), password);
-      const result = await getIdTokenResult(credential.user, true);
-      if (result.claims.admin !== true) {
-        await signOut(auth);
-        throw new Error(adminDenied);
-      }
+      await signInWithEmailAndPassword(auth, email.trim(), password);
     } catch (cause) {
       const message = authErrorMessage(cause);
       setError(message);

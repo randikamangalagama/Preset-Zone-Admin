@@ -59,7 +59,7 @@ export function formatFirestoreError(error: unknown): string {
   if (error instanceof FirebaseError) {
     switch (error.code) {
       case 'permission-denied':
-        return 'Permission denied by Firestore rules. Confirm your account has the admin: true custom claim and your rules are published.';
+        return 'Permission denied by Firestore rules. Confirm your Firestore security rules allow signed-in access to categories and preset_packs.';
       case 'unavailable':
         return 'Firestore is temporarily unreachable. Check your internet connection and try again.';
       case 'failed-precondition':

@@ -27,7 +27,7 @@ A Firebase-backed admin panel for a photography preset library, built with React
 ## Architecture decisions
 
 - Use the user's requested Firebase and Cloudinary services, not the scaffold's PostgreSQL or an alternative auth provider.
-- Require a verified `admin: true` Firebase custom claim; a valid login alone must not grant admin access.
+- Protect all admin routes with Firebase Email/Password authentication; there is no public sign-up page.
 - Configuration presence is not proof of external connectivity. Never simulate successful authentication when configuration is absent.
 
 ## Product
