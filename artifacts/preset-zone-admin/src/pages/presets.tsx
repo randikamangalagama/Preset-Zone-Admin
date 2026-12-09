@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'wouter';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -13,14 +13,18 @@ import {
   RefreshCw,
   ExternalLink,
   Eye,
+  Pencil,
+  Loader2,
 } from 'lucide-react';
 import {
   fetchPresetPacks,
   fetchCategories,
   togglePresetPackFree,
+  updatePresetPack,
   deletePresetPack,
   formatFirestoreError,
   type PresetPack,
+  type UpdatePresetPackInput,
 } from '@/lib/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
@@ -51,6 +55,11 @@ export default function PresetsPage() {
   const [statusFilter, setStatusFilter] = useState<'all' | 'free' | 'ad'>('all');
   const [deleteTarget, setDeleteTarget] = useState<PresetPack | null>(null);
   const [inspectTarget, setInspectTarget] = useState<PresetPack | null>(null);
+  const [editTarget, setEditTarget] = useState<PresetPack | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editCategory, setEditCategory] = useState('');
+  const [editTags, setEditTags] = useState('');
+  const [editIsFree, setEditIsFree] = useState(false);
 
   const packsQuery = useQuery({
     queryKey: ['preset_packs'],
@@ -119,6 +128,53 @@ export default function PresetsPage() {
       queryClient.invalidateQueries({ queryKey: ['preset_packs'] });
     },
   });
+
+  const editMutation = useMutation({
+    mutationFn: ({ id, input }: { id: string; input: UpdatePresetPackInput }) =>
+      updatePresetPack(id, input),
+    onSuccess: () => {
+      setEditTarget(null);
+      queryClient.invalidateQueries({ queryKey: ['preset_packs'] });
+      toast({ title: 'Preset pack updated' });
+    },
+    onError: (err) => {
+      toast({
+        variant: 'destructive',
+        title: 'Could not update pack',
+        description: formatFirestoreError(err),
+      });
+    },
+  });
+
+  const openEdit = (pack: PresetPack) => {
+    setEditTarget(pack);
+    setEditTitle(pack.title);
+    setEditCategory(pack.category);
+    setEditTags(pack.color_tags.join(', '));
+    setEditIsFree(pack.is_free);
+  };
+
+  const handleEditSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!editTarget || !editTitle.trim()) return;
+    const tags = Array.from(
+      new Set(
+        editTags
+          .split(',')
+          .map((t) => t.trim().toLowerCase())
+          .filter(Boolean),
+      ),
+    );
+    editMutation.mutate({
+      id: editTarget.id,
+      input: {
+        title: editTitle.trim(),
+        category: editCategory,
+        color_tags: tags,
+        is_free: editIsFree,
+      },
+    });
+  };
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => deletePresetPack(id),
@@ -393,6 +449,16 @@ export default function PresetsPage() {
                         </button>
                         <button
                           type="button"
+                          onClick={() => openEdit(pack)}
+                          data-testid={`button-edit-preset-${pack.id}`}
+                          className="rounded-lg border border-slate-700/80 bg-slate-900/60 p-2 text-slate-400 transition hover:border-amber-400/50 hover:text-amber-300"
+                          title="Edit pack"
+                          aria-label={`Edit ${pack.title}`}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => setDeleteTarget(pack)}
                           data-testid={`button-delete-preset-${pack.id}`}
                           className="rounded-lg border border-slate-700/80 bg-slate-900/60 p-2 text-slate-400 transition hover:border-rose-400/50 hover:text-rose-400"
@@ -487,6 +553,118 @@ export default function PresetsPage() {
                   ))}
                 </ul>
               </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Pack Modal */}
+      <Dialog open={Boolean(editTarget)} onOpenChange={(open) => !open && setEditTarget(null)}>
+        <DialogContent className="max-w-lg border-slate-700 bg-slate-900 text-slate-100">
+          {editTarget && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="font-display text-xl text-slate-50">
+                  Edit Preset Pack
+                </DialogTitle>
+                <DialogDescription className="text-slate-400">
+                  Update metadata for "{editTarget.title}" in Firestore.
+                </DialogDescription>
+              </DialogHeader>
+
+              <form onSubmit={handleEditSubmit} className="space-y-4">
+                <div>
+                  <label
+                    htmlFor="edit-pack-title"
+                    className="block font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400"
+                  >
+                    Pack Title
+                  </label>
+                  <input
+                    id="edit-pack-title"
+                    type="text"
+                    value={editTitle}
+                    onChange={(e) => setEditTitle(e.target.value)}
+                    required
+                    disabled={editMutation.isPending}
+                    className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2.5 text-sm text-slate-100 focus:border-amber-400/60 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="edit-pack-category"
+                    className="block font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400"
+                  >
+                    Category
+                  </label>
+                  <select
+                    id="edit-pack-category"
+                    value={editCategory}
+                    onChange={(e) => setEditCategory(e.target.value)}
+                    disabled={editMutation.isPending}
+                    className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2.5 text-sm text-slate-100 focus:border-amber-400/60 focus:outline-none"
+                  >
+                    {categoryOptions.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="edit-pack-tags"
+                    className="block font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400"
+                  >
+                    Color / Mood Tags (comma-separated)
+                  </label>
+                  <input
+                    id="edit-pack-tags"
+                    type="text"
+                    value={editTags}
+                    onChange={(e) => setEditTags(e.target.value)}
+                    placeholder="dark, moody, blue"
+                    disabled={editMutation.isPending}
+                    className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2.5 text-sm text-slate-100 focus:border-amber-400/60 focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex items-center justify-between rounded-xl border border-slate-700/70 bg-slate-800/70 px-4 py-3">
+                  <div>
+                    <p className="text-sm font-medium text-slate-100">Daily Free Preset</p>
+                    <p className="text-xs text-slate-400">
+                      {editIsFree ? 'Free download without ad' : 'Ad-unlocked pack'}
+                    </p>
+                  </div>
+                  <Switch
+                    checked={editIsFree}
+                    onCheckedChange={setEditIsFree}
+                    disabled={editMutation.isPending}
+                    aria-label="Daily Free Preset"
+                  />
+                </div>
+
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditTarget(null)}
+                    disabled={editMutation.isPending}
+                    className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm text-slate-300 hover:bg-slate-700"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={editMutation.isPending || !editTitle.trim()}
+                    className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300 disabled:opacity-50"
+                  >
+                    {editMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+                    Save Changes
+                  </button>
+                </div>
+              </form>
             </>
           )}
         </DialogContent>

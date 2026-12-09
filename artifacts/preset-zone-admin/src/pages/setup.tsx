@@ -5,8 +5,8 @@ import { ServiceStatus } from '@/components/service-status';
 
 const STEPS = [
   ['Create a Firebase project', 'Enable Email/Password sign-in and Firestore, then copy the web app config values into the VITE_FIREBASE_* environment variables.'],
-  ['Create your admin account', 'Add your user in Firebase Authentication (there is no public signup), then set the custom claim admin: true on that account with the Admin SDK. See SETUP.md. Accounts without the claim are refused.'],
-  ['Connect Cloudinary', 'Create an unsigned upload preset and add only the cloud name and upload preset name as VITE_CLOUDINARY_* variables. Never put an API secret in the frontend. Needed from Step 4.'],
+  ['Create your admin account', 'Add your admin user in Firebase Authentication (there is no public signup page). Only accounts you create in Firebase Console can sign in.'],
+  ['Connect Cloudinary', 'Create an unsigned upload preset and add only the cloud name and upload preset name as VITE_CLOUDINARY_* variables. Never put an API secret in the frontend.'],
   ['Reload and sign in', 'Once every service shows Connected, the login form unlocks.'],
 ];
 

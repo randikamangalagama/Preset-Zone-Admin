@@ -188,6 +188,25 @@ export async function togglePresetPackFree(id: string, isFree: boolean): Promise
   await updateDoc(doc(firestore, 'preset_packs', id), { is_free: isFree });
 }
 
+export interface UpdatePresetPackInput {
+  title: string;
+  category: string;
+  color_tags: string[];
+  is_free: boolean;
+}
+
+export async function updatePresetPack(id: string, input: UpdatePresetPackInput): Promise<void> {
+  const firestore = requireDb();
+  const trimmedTitle = input.title.trim();
+  if (!trimmedTitle) throw new Error('Pack title cannot be empty.');
+  await updateDoc(doc(firestore, 'preset_packs', id), {
+    title: trimmedTitle,
+    category: input.category,
+    color_tags: input.color_tags,
+    is_free: input.is_free,
+  });
+}
+
 export async function deletePresetPack(id: string): Promise<void> {
   const firestore = requireDb();
   await deleteDoc(doc(firestore, 'preset_packs', id));
