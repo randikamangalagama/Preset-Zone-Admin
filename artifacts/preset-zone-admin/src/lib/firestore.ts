@@ -3,10 +3,12 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   getDocs,
   orderBy,
   query,
   serverTimestamp,
+  setDoc,
   Timestamp,
   updateDoc,
   writeBatch,
@@ -210,4 +212,68 @@ export async function updatePresetPack(id: string, input: UpdatePresetPackInput)
 export async function deletePresetPack(id: string): Promise<void> {
   const firestore = requireDb();
   await deleteDoc(doc(firestore, 'preset_packs', id));
+}
+
+export interface AdMobConfig {
+  android_banner_id: string;
+  android_native_id: string;
+  android_rewarded_id: string;
+  ios_banner_id: string;
+  ios_native_id: string;
+  ios_rewarded_id: string;
+}
+
+export interface AppConfig extends AdMobConfig {
+  updated_at: Date | null;
+}
+
+const EMPTY_ADMOB_CONFIG: AdMobConfig = {
+  android_banner_id: '',
+  android_native_id: '',
+  android_rewarded_id: '',
+  ios_banner_id: '',
+  ios_native_id: '',
+  ios_rewarded_id: '',
+};
+
+export async function fetchAppConfig(): Promise<AppConfig> {
+  const firestore = requireDb();
+  const snap = await getDoc(doc(firestore, 'settings', 'app_config'));
+  if (!snap.exists()) {
+    return { ...EMPTY_ADMOB_CONFIG, updated_at: null };
+  }
+  const data = snap.data();
+  const rawUpdated = data.updated_at;
+  let updatedAt: Date | null = null;
+  if (rawUpdated instanceof Timestamp) {
+    updatedAt = rawUpdated.toDate();
+  } else if (rawUpdated && typeof rawUpdated.toDate === 'function') {
+    updatedAt = rawUpdated.toDate();
+  }
+  return {
+    android_banner_id: typeof data.android_banner_id === 'string' ? data.android_banner_id : '',
+    android_native_id: typeof data.android_native_id === 'string' ? data.android_native_id : '',
+    android_rewarded_id: typeof data.android_rewarded_id === 'string' ? data.android_rewarded_id : '',
+    ios_banner_id: typeof data.ios_banner_id === 'string' ? data.ios_banner_id : '',
+    ios_native_id: typeof data.ios_native_id === 'string' ? data.ios_native_id : '',
+    ios_rewarded_id: typeof data.ios_rewarded_id === 'string' ? data.ios_rewarded_id : '',
+    updated_at: updatedAt,
+  };
+}
+
+export async function saveAdMobConfig(config: AdMobConfig): Promise<void> {
+  const firestore = requireDb();
+  await setDoc(
+    doc(firestore, 'settings', 'app_config'),
+    {
+      android_banner_id: config.android_banner_id.trim(),
+      android_native_id: config.android_native_id.trim(),
+      android_rewarded_id: config.android_rewarded_id.trim(),
+      ios_banner_id: config.ios_banner_id.trim(),
+      ios_native_id: config.ios_native_id.trim(),
+      ios_rewarded_id: config.ios_rewarded_id.trim(),
+      updated_at: serverTimestamp(),
+    },
+    { merge: true },
+  );
 }

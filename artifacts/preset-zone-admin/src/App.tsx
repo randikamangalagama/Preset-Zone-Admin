@@ -14,6 +14,7 @@ import DashboardPage from '@/pages/dashboard';
 import AddPresetPage from '@/pages/add-preset';
 import PresetsPage from '@/pages/presets';
 import CategoriesPage from '@/pages/categories';
+import SettingsPage from '@/pages/settings';
 
 const queryClient = new QueryClient();
 
@@ -27,6 +28,7 @@ function AdminArea() {
             <Route path="/add-preset" component={AddPresetPage} />
             <Route path="/presets" component={PresetsPage} />
             <Route path="/categories" component={CategoriesPage} />
+            <Route path="/settings" component={SettingsPage} />
             <Route component={NotFound} />
           </Switch>
         </RoutedErrorBoundary>

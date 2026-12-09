@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
-import { LayoutDashboard, PackagePlus, Layers, Tags, LogOut, Menu, X, Loader2, Aperture } from 'lucide-react';
+import { LayoutDashboard, PackagePlus, Layers, Tags, SlidersHorizontal, LogOut, Menu, X, Loader2, Aperture } from 'lucide-react';
 import { useAuth } from '@/auth/AuthProvider';
 import { cn } from '@/lib/utils';
 
@@ -9,6 +9,7 @@ const NAV = [
   { href: '/add-preset', label: 'Add Preset Pack', icon: PackagePlus, id: 'add-preset' },
   { href: '/presets', label: 'Manage Presets', icon: Layers, id: 'presets' },
   { href: '/categories', label: 'Categories', icon: Tags, id: 'categories' },
+  { href: '/settings', label: 'App Settings & Analytics', icon: SlidersHorizontal, id: 'settings' },
 ];
 
 export function Brand() {
